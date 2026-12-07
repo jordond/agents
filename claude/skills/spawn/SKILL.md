@@ -33,10 +33,10 @@ One grep, one file read, one `gh` call, one build or test run: do it inline. Eve
 
 ## Context budget
 
-Cost is **turns × context**, but wall time is **turns × latency**, and every new agent pays its way in again: ~55k of fixed prompt, then a median 38 tool calls and 5 minutes of reading before its first edit (MaterialKolor builder v2, 208 builder runs). Tiny slices multiply that toll. Size the slice by file ownership and feature, so the agent finishes under **250k tokens** of context; **400k is the ceiling** and means the slice was cut wrong.
+Cost is **turns × context**, but wall time is **turns × latency**, and every new agent pays its way in again: ~55k of fixed prompt, then a median 38 tool calls and 5 minutes of reading before its first edit (MaterialKolor builder v2, 208 builder runs). Tiny slices multiply that toll. Size the slice by file ownership and feature, so the agent finishes under **175k tokens** of context; **250k is the ceiling** and means the slice was cut wrong.
 
 - Prefer one slice that owns a whole feature over three that each own a file of it. Split only when two parts can run in parallel on disjoint files, or when one part alone would pass the ceiling.
-- Tell the agent its budget in the brief (`Budget: finish under 250k context`), so it reads the named files and stops exploring instead of reading the tree.
+- Tell the agent its budget in the brief (`Budget: finish under 175k context`), so it reads the named files and stops exploring instead of reading the tree.
 - Never paste a whole issue, plan, or file dump into a brief when a section will do. Every retained token is paid on every turn.
 - If an agent reports it is near its ceiling or its return is unfinished, do not extend it. Take what it produced, write a brief for the remainder, and spawn fresh.
 
@@ -44,7 +44,7 @@ Cost is **turns × context**, but wall time is **turns × latency**, and every n
 
 **Pick the cheapest owner for follow-up work.** A finished agent still holds its whole transcript, so a message to it costs the old context plus the new work, but it skips the re-reading a fresh agent pays for.
 
-- A small fix to a slice that just landed (a clipped row, a missed case, a review finding in the files it owned) goes back to the **same builder** with `SendMessage` while it is warm: it reported within the last hour and is under ~250k. On the builder v2 audit that took 10 minutes, against about 20 for a fresh builder.
+- A small fix to a slice that just landed (a clipped row, a missed case, a review finding in the files it owned) goes back to the **same builder** with `SendMessage` while it is warm: it reported within the last hour and is under ~175k. On the builder v2 audit that took 10 minutes, against about 20 for a fresh builder.
 - A fix of about 40 lines in one module with an obvious cause you make **inline**, with that module's tests.
 - Everything else (a new slice, a builder near its ceiling, a second angle on a question) is a **new spawn** with the prior result pasted in as `Context:`, trimmed to what the new task needs.
 - When an agent is done for good, stop it (`TaskStop`) if it is still resident, and carry forward only its report.
@@ -78,7 +78,7 @@ Read first: <paths / CLAUDE.md section>; existing helpers: <names, so it doesn't
 Verified at: <sha>. Every path, type and signature named above was checked against it, so do not re-survey.
 Base: <sha> on <integration branch>. If your worktree HEAD is not <sha>, run `git checkout -B <slice-branch> <sha>` before editing.
 Checks: <lint + tests of the touched modules only; the orchestrator gates the batch>; run budget: <n> runs, then commit and report.
-Budget: finish under 250k context; if you cannot, commit what is done and report what is left.
+Budget: finish under 175k context; if you cannot, commit what is done and report what is left.
 Return: the 40-line report from your agent definition.
 ```
 

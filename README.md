@@ -30,7 +30,7 @@ Five generic Claude Code subagents in `~/.claude/agents/`. They read `CLAUDE.md`
 
 | Command        | Description                                                                                                                                   | Arguments                       |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `/spawn`       | Route a task to the right subagent with a compact brief; auto-triggers on "spawn an agent", "delegate this". Sizes slices to finish under 150k context (250k ceiling) and never reuses a finished agent: stop it, spawn fresh. | `[what to delegate]`            |
+| `/spawn`       | Route a task to the right subagent with a compact brief; auto-triggers on "spawn an agent", "delegate this". Sizes slices to finish under 175k context and never reuses a finished agent: stop it, spawn fresh. | `[what to delegate]`            |
 | `/refine`      | Refine branch changes for code quality, reusability, type safety, and clean patterns before committing                                        |                                 |
 | `/deslopify`   | Remove AI slop from code and docs                                                                                                              | `[path or scope]`               |
 | `/gh-workflow` | Enable, disable, or check the GitHub workflow below for the current repo                                                                      | `[enable \| disable \| status]` |

@@ -1,10 +1,10 @@
 ---
 name: deslopify
-description: Remove AI slop from code and docs - em-dashes, AI prose, mannered prose, useless comments, robotic language
+description: Remove AI slop from code and docs - em-dashes, AI prose, mannered prose, vague transitive UI copy, useless comments, robotic language
 argument-hint: "[path, description of scope, or blank for uncommitted changes]"
 ---
 
-Clean AI anti-patterns ("slop") from code and documentation files.
+Clean AI anti-patterns ("slop") from code, documentation, and user-facing copy.
 
 ## Determine Scope
 
@@ -80,7 +80,38 @@ Related tells:
 
 Leave dead metaphors and real domain terms alone: "bottleneck", "race condition", "boilerplate" for actual scaffolding, "hot path". The target is live, writer-displaying flourish, not established vocabulary.
 
-### 4. Useless Comments
+### 4. Vague Transitive UI Copy
+
+In user-facing strings: labels, helper text, tooltips, empty states, onboarding, paywalls, store listings, string resource files. The tell is a short subject-verb-object sentence where all three slots are vague:
+
+- "Preview plays it."
+- "Membership unlocks it."
+- "Your subscription powers it."
+- "Continue takes you there."
+- "The button reveals it."
+
+What to match:
+
+- **Subject** is a control name or an abstraction staged as the actor ("Preview", "Continue", "The button", "Membership", "Your subscription") instead of the user.
+- **Verb** is a generic transitive that names no concrete action: unlocks, powers, reveals, plays, takes, brings, handles, drives, makes, keeps, opens up.
+- **Object** is a pronoun or placeholder with no referent inside the string: "it", "this", "that", "there", "everything", "the rest". The reader has to guess what "it" is.
+
+Two or three of these in one sentence is a hit. The sentence scans as copy but tells the user nothing they can act on.
+
+Fix by naming the thing and the outcome, addressed to the user:
+
+- "Preview plays it." -> "Tap Preview to hear the track."
+- "Membership unlocks it." -> "Members can download episodes."
+- "Your subscription powers it." -> "Your subscription pays for cloud sync." or cut
+- "Continue takes you there." -> "Tap Continue to open Settings."
+
+Find the referent from the surrounding screen code before rewriting. If you cannot tell what "it" is, flag the string in the summary instead of inventing a meaning. If the sentence only restates what the adjacent control already says, delete it.
+
+Leave alone sentences with a concrete verb and object ("Delete removes the file from this device") and pronouns whose antecedent is in the same string ("Save your draft. You can edit it later.").
+
+When editing strings: keep resource keys, format placeholders, and plural forms intact. Update tests that assert the old text. List other-locale copies of a changed string in the summary; do not translate them.
+
+### 5. Useless Comments
 
 Remove comments that add no information:
 
@@ -96,14 +127,14 @@ Remove comments that add no information:
 
 Preserve comments that explain **why** something is done, document non-obvious behavior, or contain genuinely useful context.
 
-### 5. Structural Slop
+### 6. Structural Slop
 
 - **Over-abstraction**: single-use wrappers that add indirection without value - note these in the summary but don't refactor (out of scope)
 - **Excessive blank lines**: more than one consecutive blank line between sections
 - **Trailing whitespace**: remove it
 - **Overly verbose names**: e.g., `getAllUsersThatAreCurrentlyActive` - flag but use judgment; don't rename if it would break things
 
-### 6. Markdown & Documentation Slop
+### 7. Markdown & Documentation Slop
 
 In `.md`, `.mdx`, `.rst`, and similar files:
 
@@ -119,7 +150,7 @@ In `.md`, `.mdx`, `.rst`, and similar files:
 
 1. Resolve the file list (see Determine Scope above). Stop if empty.
 2. Read each file.
-3. Apply all applicable fixes from the categories above. For categories 2 and 3, read the surrounding paragraph before rewriting; the tells are pattern-level, not line-level.
+3. Apply all applicable fixes from the categories above. For categories 2, 3, and 4, read the surrounding paragraph or screen before rewriting; the tells are pattern-level, not line-level.
 4. Show a summary of what changed. Omit clean files.
 
    | File | Changes |
@@ -130,7 +161,7 @@ In `.md`, `.mdx`, `.rst`, and similar files:
 
 - **Sound human.** Read like a competent person wrote it - not sterile, not casual, just normal.
 - **Say what you mean.** When a literal phrase exists, use it. Plain beats clever.
-- **Preserve meaning.** Never change what code does. Never alter the meaning of documentation.
+- **Preserve meaning.** Never change what code does. Never alter the meaning of documentation. UI string rewrites change wording only, never behavior.
 - **Tells are evidence, not verdicts.** "Ensure thread safety" and "robust error handling" are real technical claims. Not every em-dash is wrong. The test: would a competent human write this here?
 - **Stay in scope.** Don't touch files outside the resolved file list.
 - **Don't over-correct.** Terse and cryptic is worse than slightly verbose. Stripping useful structure is worse than leaving a bullet list. Clear and human is the target.
